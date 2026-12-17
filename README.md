@@ -1,5 +1,7 @@
 # CAEN N1410 MUSIC IOC
 
+Author: Irakli Keshelashvili <i.keshelashvili@gsi.de>
+
 Standalone EPICS Base 7 IOC using asyn and StreamDevice, adapted from
 `../sfrs-music-ndt1470-ioc`. Source files were copied without Git history,
 binaries, generated databases or IOC shell history.
@@ -42,7 +44,31 @@ The executable is `bin/linux-x86_64/musicN1410`. The database and protocol
 sources live only in `musicN1410App/Db`; make installs them into ignored `db/`.
 Edit the sources, then rebuild. Do not edit generated files in `db/`.
 
-## Configure and run
+## Automatic startup on the MUSIC PCs
+
+After building, run these commands as `ikeshel` on each MUSIC PC, from the
+N1410 project root. The first command checks the installation without starting
+anything. The second enables and starts only PHV in the `ioc_phv` Screen session
+on port 5066. An already supervised PHV process stays running.
+
+```bash
+./scripts/install_service.sh --dry-run
+./scripts/install_service.sh
+systemctl --user status sfrs-ioc@ioc_phv.service
+```
+
+Use the checkout configured in `~/sfrs-mncl/config/screen_iocs.yaml` and a
+version of `~/sfrs-mncl` that supports `--project-ioc`. The installer checks
+that lingering is enabled. Run `loginctl show-user ikeshel -p Linger` to check
+for `Linger=yes`. Each host needs its own enrollment even with a shared home.
+The home directory and USB device must be available during startup.
+
+Attach with `screen -r ioc_phv` and detach with **Ctrl+A**, then **D**.
+Use `systemctl --user stop sfrs-ioc@ioc_phv.service` for an intentional stop.
+Exiting the supervised IOC shell triggers a restart. Startup reads the existing
+setpoints without enabling HV. Do not start a second copy with `run.sh`.
+
+## Configure and run manually
 
 The reference's mapping is preserved: `x86l-260` selects FMF1 (FC1–FC2),
 `x86l-261` selects FHF1 (FC1–FC3). Other hosts require `PV_LOCATION`.
